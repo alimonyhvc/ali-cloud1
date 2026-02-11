@@ -1,0 +1,31 @@
+name: ali_cloud
+description: Ali Cloud - Flutter (Android v2 embedding) + Local Notifications
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  webview_flutter: ^4.8.0
+  shared_preferences: ^2.2.3
+  flutter_local_notifications: ^17.2.2
+  timezone: ^0.9.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/pwa/
+
+flutter_icons:
+  android: true
+  image_path: assets/app_icon.png
+  adaptive_icon_background: "#0b1220"

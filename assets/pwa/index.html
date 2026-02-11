@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>خطة علي كلاود</title>
+</head>
+<body>
+  <div class="header">
+    <div class="headerInner">
+      <div class="titleRow">
+        <div class="brand">
+          <div class="badge">ع</div>
+          <div>
+            <h1>خطة علي كلاود</h1>
+            <div class="sub" id="todayLine">—</div>
+          </div>
+        </div>
+
+        <button class="btnHeader" id="btnSOS" title="زر الطوارئ">
+          🚨 أنا الآن في خطر
+        </button>
+
+        <div class="pills">
+          <div class="pill"><span class="dot mid" id="statusDot"></span><span id="statusText">—</span></div>
+          <div class="pill"><span>🔥</span><span id="streakText">سلسلة: 0 يوم</span></div>
+          <div class="pill"><span>📦</span><span id="backupHint">نسخة احتياطية: ملف</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- Dashboard -->
+    <section class="section active" id="sec-dashboard">
+      <div class="grid">
+        <div class="card">
+          <h2>لوحة التحكم</h2>
+          <div class="kpis">
+            <div class="kpi"><div class="label">نسبة اليوم</div><div class="value" id="kpiDay">0%</div><div class="hint" id="kpiDayHint">—</div></div>
+            <div class="kpi"><div class="label">نسبة الأسبوع</div><div class="value" id="kpiWeek">0%</div><div class="hint" id="kpiWeekHint">—</div></div>
+            <div class="kpi"><div class="label">نسبة هذا الشهر</div><div class="value" id="kpiMonth">0%</div><div class="hint" id="kpiMonthHint">—</div></div>
+            <div class="kpi"><div class="label">الشهر السابق</div><div class="value" id="kpiPrevMonth">0%</div><div class="hint" id="kpiPrevMonthHint">—</div></div>
+          </div>
+
+          <div class="hr"></div>
+          <div class="progressRow">
+            <div class="donut">
+              <svg width="150" height="150" viewBox="0 0 150 150">
+                <circle cx="75" cy="75" r="56" stroke="rgba(148,163,184,.18)" stroke-width="14" fill="none"></circle>
+                <circle id="donutArc" cx="75" cy="75" r="56" stroke="rgba(37,99,235,1)" stroke-width="14" fill="none" stroke-linecap="round"
+                        stroke-dasharray="351.858" stroke-dashoffset="351.858"></circle>
+              </svg>
+              <div class="center"><div class="pct" id="donutPct">0%</div><div class="txt">اليوم</div></div>
+            </div>
+            <div class="barList">
+              <div class="bar"><div class="barTop"><div class="name">المهام الرئيسية</div><div class="num" id="barMainNum">0%</div></div><div class="track"><div class="fill" id="barMainFill"></div></div></div>
+              <div class="bar"><div class="barTop"><div class="name">الالتزام اليومي</div><div class="num" id="barDiscNum">0%</div></div><div class="track"><div class="fill" id="barDiscFill"></div></div></div>
+              <div class="bar"><div class="barTop"><div class="name">الصلوات (0–5)</div><div class="num" id="barPrayNum">0%</div></div><div class="track"><div class="fill" id="barPrayFill"></div></div></div>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div class="row2">
+            <div class="canvasBox">
+              <div class="top"><div class="taskTitle">منحنى 14 يوم</div><div class="smallMuted">يظهر الصعود والهبوط</div></div>
+              <canvas id="chart14" width="900" height="260"></canvas>
+            </div>
+            <div class="canvasBox">
+              <div class="top"><div class="taskTitle">الأسبوع (أعمدة)</div><div class="smallMuted">بداية الأسبوع: الأحد</div></div>
+              <canvas id="chartWeek" width="900" height="260"></canvas>
+            </div>
+          </div>
+
+          <div class="hr"></div>
+          <div class="smallMuted" id="todaySummary">—</div>
+        </div>
+
+        <div class="card">
+          <div class="titleRow">
+            <div>
+              <h2>التقويم الشهري</h2>
+              <div class="mini">الجمعة + السبت = إجازة شغل (تُحسب فقط الالتزامات)</div>
+            </div>
+            <div class="controls">
+              <button class="btn small" id="calPrev">◀</button>
+              <button class="btn small" id="calNow">هذا الشهر</button>
+              <button class="btn small" id="calNext">▶</button>
+            </div>
+          </div>
+          <div class="calendar">
+            <div class="calTop">
+              <div class="calTitle" id="calTitle">—</div>
+              <div class="controls">
+                <span class="chip">🟢 ملتزم</span>
+                <span class="chip">🟡 متوسط</span>
+                <span class="chip">🔴 مقصّر</span>
+                <span class="chip">⚪ إجازة</span>
+              </div>
+            </div>
+            <div class="calGrid" id="calDow"></div>
+            <div class="calGrid" id="calGrid"></div>
+          </div>
+
+          <div class="hr"></div>
+          <h2>الإعدادات السريعة</h2>
+          <div class="task">
+            <div class="taskTop">
+              <div>
+                <div class="taskTitle">الإشعارات (أفضل نتيجة مع APK)</div>
+                <div class="taskMeta">في نسخة الويب: تعمل بشكل أفضل عند فتح التطبيق يوميًا</div>
+              </div>
+              <button class="btn small primary" id="btnPerm">تفعيل الإشعارات</button>
+            </div>
+            <div class="controls">
+              <button class="btn small" id="btnOpenSettings">تعديل أوقات التذكير</button>
+              <span class="chip">🔔 تذكير يومي</span>
+              <span class="chip">⚠️ تنبيه التقصير</span>
+              <span class="chip">🛡️ إشعارات وقائية</span>
+            </div>
+          </div>
+
+          <div class="task">
+            <div class="taskTop">
+              <div>
+                <div class="taskTitle">نسخة احتياطية</div>
+                <div class="taskMeta">ملف واحد داخل جوالك</div>
+              </div>
+            </div>
+            <div class="controls">
+              <button class="btn small" id="btnExport">تصدير ملف</button>
+              <label class="btn small" for="importFile">استيراد ملف</label>
+              <input id="importFile" type="file" accept="application/json" style="display:none" />
+            </div>
+            <div class="smallMuted" id="backupStatus">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main tasks -->
+    <section class="section" id="sec-tasks">
+      <div class="card">
+        <h2>المهام الرئيسية (تحدد النسب)</h2>
+        <div class="mini">الأهداف ثابتة. إدخال الأرقام = واقع… لا تجامل نفسك.</div>
+        <div class="hr"></div>
+        <div class="list" id="mainTasks"></div>
+
+        <div class="hr"></div>
+        <h2>الالتزام اليومي</h2>
+        <div class="mini">هذه تؤثر على النسبة. (بدون ذكر تفاصيل شخصية)</div>
+        <div class="hr"></div>
+        <div class="list" id="discTasks"></div>
+
+        <div class="hr"></div>
+        <h2>الصلاة والرواتب</h2>
+        <div class="mini">عدد الصلوات يدخل في النسبة. الرواتب متابعة فقط.</div>
+        <div class="hr"></div>
+        <div class="list" id="prayerTasks"></div>
+      </div>
+    </section>
+
+    <!-- Side tasks -->
+    <section class="section" id="sec-side">
+      <div class="card">
+        <div class="titleRow">
+          <div>
+            <h2>المهام الجانبية (لا تؤثر على النسب)</h2>
+            <div class="mini">هنا التطويرات والمهام الإضافية… بدون تلاعب على النسبة.</div>
+          </div>
+          <button class="btn primary" id="btnAddSide">إضافة</button>
+        </div>
+        <div class="hr"></div>
+        <div class="list" id="sideList"></div>
+      </div>
+    </section>
+
+    <!-- Deals -->
+    <section class="section" id="sec-deals">
+      <div class="card">
+        <div class="titleRow">
+          <div>
+            <h2>الصفقات والفرص</h2>
+            <div class="mini">تسجيل + حساب أرباح (لا تتحكم في نسبة الالتزام)</div>
+          </div>
+          <button class="btn primary" id="btnAddDeal">إضافة</button>
+        </div>
+        <div class="hr"></div>
+        <div class="row2">
+          <div class="kpi"><div class="label">إجمالي الأرباح</div><div class="value" id="sumProfit">0</div><div class="hint">ريال</div></div>
+          <div class="kpi"><div class="label">عدد الصفقات/الفرص</div><div class="value" id="sumDeals">0</div><div class="hint">سجل</div></div>
+        </div>
+        <div class="hr"></div>
+        <div class="list" id="dealsList"></div>
+      </div>
+    </section>
+
+    <!-- Goals -->
+    <section class="section" id="sec-goals">
+      <div class="card">
+        <h2>الأهداف والتحسينات</h2>
+        <div class="mini">لا تحسين بدون انضباط. (≥ 75% لمدة 14 يوم)</div>
+        <div class="hr"></div>
+        <div class="row2">
+          <div class="task">
+            <div class="taskTop">
+              <div>
+                <div class="taskTitle">سببك الشخصي (لوقت الضعف)</div>
+                <div class="taskMeta">يظهر داخل زر الطوارئ</div>
+              </div>
+              <button class="btn small" id="btnEditReason">تعديل</button>
+            </div>
+            <div class="smallMuted" id="reasonText">—</div>
+          </div>
+
+          <div class="task">
+            <div class="taskTop">
+              <div>
+                <div class="taskTitle">أهداف ثابتة</div>
+                <div class="taskMeta">يمكنك تعديل النص فقط</div>
+              </div>
+              <button class="btn small" id="btnEditGoals">تعديل</button>
+            </div>
+            <div class="smallMuted" id="goalsText">—</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="task">
+          <div class="taskTop">
+            <div>
+              <div class="taskTitle">التحسينات</div>
+              <div class="taskMeta" id="improveRule">—</div>
+            </div>
+            <button class="btn small primary" id="btnAddImprove">إضافة تحسين</button>
+          </div>
+          <div class="smallMuted" id="improveLock">—</div>
+          <div class="hr"></div>
+          <div class="list" id="improveList"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Tabs -->
+  <nav class="tabs" aria-label="التنقل">
+    <div class="tabsInner">
+      <button class="tabBtn active" data-tab="dashboard"><span class="ico">🏠</span>الرئيسية</button>
+      <button class="tabBtn" data-tab="tasks"><span class="ico">✅</span>المهام</button>
+      <button class="tabBtn" data-tab="side"><span class="ico">🧩</span>الجانبية</button>
+      <button class="tabBtn" data-tab="deals"><span class="ico">💼</span>الصفقات</button>
+      <button class="tabBtn" data-tab="goals"><span class="ico">🎯</span>الأهداف</button>
+    </div>
+  </nav>
+
+  <!-- Modals -->
+  <div class="modal" id="dayModal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3 id="dayModalTitle">تفاصيل اليوم</h3>
+      <div class="smallMuted" id="dayModalBody">—</div>
+      <div class="footerActions">
+        <button class="btn" id="dayModalClose">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="dealModal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3 id="dealModalTitle">إضافة صفقة/فرصة</h3>
+      <div class="row2">
+        <div class="field"><label>النوع</label><select class="select" id="dealType"><option>سكراب</option><option>معدات</option><option>سيارات</option><option>أخرى</option></select></div>
+        <div class="field"><label>الحالة</label><select class="select" id="dealStatus"><option>فرصة</option><option>تفاوض</option><option>تمت</option><option>أُلغيت</option></select></div>
+      </div>
+      <div class="field"><label>وصف مختصر</label><input class="text" id="dealDesc" placeholder="مثال: سكراب مختلط - المدينة" /></div>
+      <div class="row2">
+        <div class="field"><label>قيمة الشراء (ريال)</label><input class="num" type="number" id="dealBuy" placeholder="0" /></div>
+        <div class="field"><label>قيمة البيع (ريال)</label><input class="num" type="number" id="dealSell" placeholder="0" /></div>
+      </div>
+      <div class="field"><label>ملاحظات</label><input class="text" id="dealNotes" placeholder="اختياري" /></div>
+      <div class="footerActions">
+        <button class="btn primary" id="dealSave">حفظ</button>
+        <button class="btn danger" id="dealDelete" style="display:none">حذف</button>
+        <button class="btn" id="dealCancel">إلغاء</button>
+      </div>
+      <div class="note">الربح يُحسب تلقائيًا = البيع - الشراء</div>
+    </div>
+  </div>
+
+  <div class="modal" id="sideModal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3 id="sideModalTitle">إضافة مهمة جانبية</h3>
+      <div class="field"><label>اسم المهمة</label><input class="text" id="sideName" placeholder="مثال: تجهيز توقيع البريد" /></div>
+      <div class="field"><label>ملاحظات</label><input class="text" id="sideDesc" placeholder="اختياري" /></div>
+      <div class="footerActions">
+        <button class="btn primary" id="sideSave">حفظ</button>
+        <button class="btn danger" id="sideDelete" style="display:none">حذف</button>
+        <button class="btn" id="sideCancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="goalsModal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3>تعديل الأهداف</h3>
+      <div class="field"><label>اكتب أهدافك (سطر لكل هدف)</label><textarea class="text" id="goalsInput" rows="8" style="resize:vertical"></textarea></div>
+      <div class="footerActions">
+        <button class="btn primary" id="goalsSave">حفظ</button>
+        <button class="btn" id="goalsCancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="reasonModal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3>سببك الشخصي</h3>
+      <div class="field"><label>يظهر لك وقت الضعف (بدون أي تفاصيل محرجة)</label><textarea class="text" id="reasonInput" rows="6" style="resize:vertical" placeholder="مثال: أبغى أكون قوي.. أبغى رزق.. أبغى حياة نظيفة"></textarea></div>
+      <div class="footerActions">
+        <button class="btn primary" id="reasonSave">حفظ</button>
+        <button class="btn" id="reasonCancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="impModal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3>إضافة تحسين</h3>
+      <div class="field"><label>اسم التحسين</label><input class="text" id="impName" placeholder="مثال: تجهيز قالب البريد" /></div>
+      <div class="field"><label>وصف/خطوة</label><input class="text" id="impDesc" placeholder="مثال: إرسال 10 إيميلات يوميًا" /></div>
+      <div class="footerActions">
+        <button class="btn primary" id="impSave">إضافة</button>
+        <button class="btn" id="impCancel">إلغاء</button>
+      </div>
+      <div class="note">زر الإضافة سيبقى مقفول حتى تحقق الشرط.</div>
+    </div>
+  </div>
+
+  <div class="modal" id="settingsModal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3>أوقات التذكير</h3>
+      <div class="note">هذه الأوقات ثابتة للمهام الموجودة عندك فقط. (في نسخة APK تصبح إشعارات حقيقية حتى والتطبيق مقفل)</div>
+      <div class="row2">
+        <div class="field"><label>مراجعة يومية</label><input class="time" type="time" id="tDailyReview" /></div>
+        <div class="field"><label>تنبيه التقصير</label><input class="time" type="time" id="tShortfall" /></div>
+      </div>
+      <div class="hr"></div>
+      <div class="row2">
+        <div class="field"><label>الفجر</label><input class="time" type="time" id="tFajr" /></div>
+        <div class="field"><label>الظهر</label><input class="time" type="time" id="tDhuhr" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>العصر</label><input class="time" type="time" id="tAsr" /></div>
+        <div class="field"><label>المغرب</label><input class="time" type="time" id="tMaghrib" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>العشاء</label><input class="time" type="time" id="tIsha" /></div>
+        <div class="field"><label>إشعار وقائي (قبل النوم)</label><input class="time" type="time" id="tGuardNight" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>إشعار وقائي (صباحًا)</label><input class="time" type="time" id="tGuardMorning" /></div>
+        <div class="field"><label>إشعار وقائي (10 صباحًا)</label><input class="time" type="time" id="tGuard10" /></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>إشعار وقائي (10 مساءً)</label><input class="time" type="time" id="tGuard22" /></div>
+        <div class="field"><label>الوضع الصارم</label><div class="toggle"><div class="switch" id="swStrict"></div><div class="smallMuted" id="strictLabel">—</div></div></div>
+      </div>
+      <div class="footerActions">
+        <button class="btn primary" id="settingsSave">حفظ</button>
+        <button class="btn" id="settingsCancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="sosModal" role="dialog" aria-modal="true">
+    <div class="box">
+      <h3>زر الطوارئ</h3>
+      <div class="note">خذ نفس… لا تفاوض نفسك. نفّذ خطوة واحدة الآن.</div>
+      <div class="hr"></div>
+      <div class="task">
+        <div class="taskTop">
+          <div>
+            <div class="taskTitle">سببك</div>
+            <div class="taskMeta">اقرأه بصوت منخفض</div>
+          </div>
+        </div>
+        <div class="smallMuted" id="sosReason">—</div>
+      </div>
+      <div class="hr"></div>
+      <div class="row2">
+        <div class="task">
+          <div class="taskTitle">90 ثانية</div>
+          <div class="timer" id="sosTimer">01:30</div>
+          <div class="note">الهدف: كسر الدوامة</div>
+        </div>
+        <div class="task">
+          <div class="taskTitle">خطوة إجبارية</div>
+          <div class="controls">
+            <button class="btn ok" id="sosWudu">وضوء</button>
+            <button class="btn ok" id="sosMove">خروج من الغرفة</button>
+            <button class="btn ok" id="sosPush">20 حركة</button>
+          </div>
+          <div class="note" id="sosStep">اختر خطوة واحدة الآن.</div>
+        </div>
+      </div>
+      <div class="footerActions">
+        <button class="btn primary" id="sosDone">تم (أكمل يومك)</button>
+        <button class="btn" id="sosClose">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

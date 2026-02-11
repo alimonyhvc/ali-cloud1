@@ -1,0 +1,18 @@
+workflows:
+  android-release:
+    name: Ali Cloud - Android Release
+    max_build_duration: 60
+    environment:
+      flutter: stable
+    scripts:
+      - name: Pub get
+        script: flutter pub get
+      - name: Generate icons
+        script: flutter pub run flutter_launcher_icons
+      - name: Build APK + AAB
+        script: |
+          flutter build apk --release
+          flutter build appbundle --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+      - build/app/outputs/bundle/release/app-release.aab
